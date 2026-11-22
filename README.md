@@ -1,4 +1,38 @@
-# Vibe-CADing
+<h1 align="center">Vibe-CADing</h1>
+
+<p align="center">
+  <img src="src/CAD_Harness/sdf/assets/gallery.gif" width="820" alt="Text-to-CAD gallery: gear, rook, mug, spring, gyroid, rocket, vase, chain">
+</p>
+
+<p align="center">
+  <b>Text to 3D geometry, with geometry as code.</b><br>
+  An LLM writes the shape as a program, the program runs, and errors go back to the LLM for repair.
+</p>
+
+<p align="center">
+  <a href="https://masoudjafaripour.github.io/Vibe_CADing/"><img src="https://img.shields.io/badge/live%20demo-browser-2ea44f?style=flat-square" alt="Live demo"></a>
+  <a href="src/CAD_Harness/cadquery/"><img src="https://img.shields.io/badge/CAD-CadQuery%20%7C%20build123d-d97757?style=flat-square" alt="CadQuery | build123d"></a>
+  <a href="src/CAD_Harness/sdf/"><img src="https://img.shields.io/badge/SDF-GLSL-5b7cfa?style=flat-square" alt="GLSL SDF"></a>
+  <a href="src/live_cad/"><img src="https://img.shields.io/badge/engine-C%2B%2B%20%E2%86%92%20WebAssembly-6f42c1?style=flat-square" alt="C++ to WebAssembly"></a>
+  <a href="src/live_cad/"><img src="https://img.shields.io/badge/LLM-WebLLM%20on%20your%20GPU-e3a008?style=flat-square" alt="WebLLM"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-cb4b3f?style=flat-square" alt="MIT license"></a>
+</p>
+
+<p align="center">
+  <a href="#what-it-is">Overview</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#installation">Install</a> ·
+  <a href="#usage">Usage</a> ·
+  <a href="#current-implementation-status">Status</a> ·
+  <a href="#cad-generation-harness">CAD harness</a> ·
+  <a href="#text--3d-character-animation">Animation</a> ·
+  <a href="#roadmap">Roadmap</a> ·
+  <a href="#citation">Citation</a>
+</p>
+
+---
+
+## What it is
 
 **Vibe-CADing** turns text prompts into 3D geometry. Core idea: **geometry as code**. An LLM writes the shape as a program, the program runs, and errors go back to the LLM for repair.
 
@@ -19,13 +53,6 @@ These modules form an iterative, feedback-driven workflow for creating, refining
 * **Live text-to-CAD and assembly in the browser**: an open LLM on the visitor's GPU (WebLLM) picks a parametric part and its numbers, then connects parts by named ports; the C++ engine, compiled to WebAssembly, builds, checks and assembles them ([live CAD](src/live_cad/))
 * **Text → 3D character animation**: AR and diffusion motion models, continuous and path-steered walking, rendered as a game-style character ([animation](#text--3d-character-animation))
 * **Supporting demos**: text → image → SVG, PixelCNN 2D CAD grids, CLIP text/mesh retrieval ([status](#current-implementation-status))
-
-<p align="center">
-  <img src="src/CAD_Harness/cadquery/plate_preview.png" height="200" alt="LLM-generated mounting plate (CadQuery B-rep)">
-  &nbsp;&nbsp;
-  <img src="src/CAD_Harness/sdf/assets/dragon_gpt4o.gif" height="200" alt="LLM-generated dragon (GLSL SDF)">
-</p>
-<p align="center"><sub>Text → CAD with LLMs. Left: mounting plate as CadQuery B-rep (<a href="#cad-generation-harness">harness</a>). Right: GPT-4o dragon as a GLSL signed distance function (<a href="#sdf-variant-glsl-implicit-surfaces">SDF variant</a>).</sub></p>
 
 ---
 
