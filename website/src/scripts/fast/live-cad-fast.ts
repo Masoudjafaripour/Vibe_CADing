@@ -50,7 +50,7 @@ export async function fastMessages(base: string, request: string, always = ""): 
   const picked = await call<string[]>(base, "selectFamilies", request, fast.k, always);
   const shown = [...new Set([...picked, ...fast.examples.flatMap((e) => e.families)])];
   const guide = await call<string>(base, "familiesGuide", shown.join(","));
-  const messages: Msg[] = [{ role: "system", content: fast.system.replace("{{GUIDE}}", guide) }];
+  const messages: Msg[] = [{ role: "system", content: fast.system.replace("{{GUIDE}}", () => guide) }];
   for (const ex of fast.examples) messages.push({ role: "user", content: ex.prompt }, { role: "assistant", content: JSON.stringify(ex.spec) });
   messages.push({ role: "user", content: request });
   return { messages, families: shown };
@@ -135,7 +135,7 @@ export async function generatePartFast(base: string, request: string, hooks: {
     if (!keepName) delete current.name;
     const f = await fastMessages(base, edit.prompt, current.family ?? "");
     first = { families: f.families, messages: [...f.messages, { role: "assistant", content: JSON.stringify(current) },
-      { role: "user", content: fast.edit.replace("{{INSTRUCTION}}", request) }] };
+      { role: "user", content: fast.edit.replace("{{INSTRUCTION}}", () => request) }] };
   } else {
     first = await fastMessages(base, request);
   }

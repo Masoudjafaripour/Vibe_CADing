@@ -128,7 +128,7 @@ export interface Attempt { spec: string; result: BuildResult; seconds: number }
 export interface PartEdit { prompt: string; spec: string }
 export function editMessages(engine: Engine, current: PartEdit, instruction: string): Msg[] {
   return [...messagesFor(engine, current.prompt), { role: "assistant", content: current.spec },
-    { role: "user", content: prompt.edit.replace("{{INSTRUCTION}}", instruction) }];
+    { role: "user", content: prompt.edit.replace("{{INSTRUCTION}}", () => instruction) }];
 }
 
 // The repair loop: generate, build, and feed problems back until the part is printable.
