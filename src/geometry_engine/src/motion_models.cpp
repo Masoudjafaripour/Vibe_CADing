@@ -383,7 +383,9 @@ std::vector<float> DiffusionModel::sample(const std::vector<int>& words, uint64_
     // steps < K: an evenly spaced subset of the timesteps, always ending at 0 (respaced sampling).
     const int k = steps > 0 && steps < steps_ ? steps : steps_;
     std::vector<int> schedule;
-    for (int s = 0; s < k; ++s) schedule.push_back(int(std::lround(double(steps_ - 1) * (k - 1 - s) / std::max(k - 1, 1))));
+    if (k == 1) schedule.push_back(steps_ - 1);  // one step: start from pure noise at the last timestep
+    else
+        for (int s = 0; s < k; ++s) schedule.push_back(int(std::lround(double(steps_ - 1) * (k - 1 - s) / (k - 1))));
     schedule.erase(std::unique(schedule.begin(), schedule.end()), schedule.end());
     nn::Rng rng(seed);
     return sample_impl(words, schedule, guidance, [&] { return rng.normal(); });

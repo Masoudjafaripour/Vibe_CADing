@@ -196,15 +196,19 @@ Weights Weights::parse(const uint8_t* bytes, size_t n) {
     Weights w;
     w.header.assign(reinterpret_cast<const char*>(bytes + 8), len);
     const size_t start = (8 + size_t(len) + 3) / 4 * 4;
+    if (start > n) throw std::runtime_error("weights: truncated file");
     w.data.resize((n - start) / 4);
     std::memcpy(w.data.data(), bytes + start, w.data.size() * 4);
     const json::Value root = json::parse(w.header);
     const json::Value* t = root.get("tensors");
     if (!t || !t->is_object()) throw std::runtime_error("weights: header has no tensors");
     for (const auto& [name, v] : t->object) {
+        const json::Value* off = v.get("offset");
+        const json::Value* shp = v.get("shape");
+        if (!off || !off->is_number() || !shp || !shp->is_array()) throw std::runtime_error("weights: " + name + " has no offset or shape");
         Entry e;
-        e.offset = size_t(v.get("offset")->number);
-        for (const auto& s : v.get("shape")->array) e.shape.push_back(int(s.number));
+        e.offset = size_t(off->number);
+        for (const auto& s : shp->array) e.shape.push_back(int(s.number));
         if (e.offset + e.size() > w.data.size()) throw std::runtime_error("weights: " + name + " runs past the end");
         w.tensors.push_back({name, e});
     }

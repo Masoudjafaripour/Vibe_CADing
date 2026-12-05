@@ -359,7 +359,9 @@ const btn = "border border-line-strong px-4 py-2 font-mono text-[11px] tracking-
     const target = edit ? currentPart : null;
     busy = true; setButtons();
     $("live-log").replaceChildren(); stlBtn.disabled = true; progress(0);
-    if (mode === "v2") {
+    // Fast mode offers part types only; a free-form (custom) part is edited by Standard mode.
+    const fastCanEdit = !target || (() => { try { return Boolean(JSON.parse(target.spec).family); } catch { return false; } })();
+    if (mode === "v2" && fastCanEdit) {
       try {
         await runPartFast(request, target);
       } catch (err) {
