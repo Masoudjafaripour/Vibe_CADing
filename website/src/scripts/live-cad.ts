@@ -119,9 +119,11 @@ export async function complete(messages: Msg[], onToken: (text: string) => void,
     response_format: { type: "json_object", schema: JSON.stringify(schema) },
     extra_body: { enable_thinking: false },  // Qwen3: answer directly
   });
-  let text = "";
+  // With thinking off, WebLLM still starts the answer with an empty <think></think> block: keep only the JSON.
+  let raw = "", text = "";
   for await (const chunk of stream) {
-    text += chunk.choices[0]?.delta?.content ?? "";
+    raw += chunk.choices[0]?.delta?.content ?? "";
+    text = raw.replace(/^\s*<think>[\s\S]*?<\/think>\s*/, "");
     onToken(text);
   }
   return text;
