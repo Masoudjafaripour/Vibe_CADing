@@ -59,6 +59,9 @@ struct SpecError : std::runtime_error {
 };
 Scene parse_spec(const std::string& json);
 
+// RGB (0-1) of a named colour ("steel", "red", ...), or nullptr.
+const std::array<float, 3>* find_color(const std::string& name);
+
 // Signed distance (mm) of the whole part, and of one part alone (cuts ignored).
 float distance(const Scene& scene, const Vec3& p);
 float part_distance(const Part& part, const Vec3& p);

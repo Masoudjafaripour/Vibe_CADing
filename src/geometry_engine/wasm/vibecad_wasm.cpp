@@ -7,6 +7,7 @@
 #include "vibecad/csg.hpp"
 #include "vibecad/assembly.hpp"
 #include "vibecad/families.hpp"
+#include "vibecad/plan.hpp"
 
 using namespace emscripten;
 using namespace vibecad;
@@ -131,6 +132,66 @@ val assembly_stl() {
     return copy_array("Uint8Array", reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size());
 }
 
+// ---- planned assemblies (src/planner) ----
+
+void set_mesh(val& out, const Mesh& mesh, const std::vector<Vec3>& colors) {
+    out.set("positions", copy_array("Float32Array", reinterpret_cast<const float*>(mesh.vertices.data()), mesh.vertices.size() * 3));
+    out.set("indices", copy_array("Uint32Array", reinterpret_cast<const uint32_t*>(mesh.triangles.data()), mesh.triangles.size() * 3));
+    out.set("colors", copy_array("Float32Array", reinterpret_cast<const float*>(colors.data()), colors.size() * 3));
+}
+
+val check_plan(const std::string& text) {
+    const plan::PlanCheck r = plan::check_plan(text);
+    val out = val::object();
+    out.set("ok", r.ok);
+    out.set("problems", strings(r.problems));
+    out.set("notes", strings(r.notes));
+    out.set("feedback", r.feedback);
+    out.set("points", r.points);
+    set_mesh(out, r.preview, r.colors);
+    return out;
+}
+
+Mesh last_plan;
+
+// resolution 0 only checks: no mesh is returned.
+val build_plan(const std::string& text, const std::string& specs, int resolution) {
+    const plan::PlanBuild r = plan::build_plan(text, specs, resolution);
+    val out = val::object(), parts = val::array(), problems = val::object();
+    Mesh all;
+    std::vector<Vec3> colors;
+    for (const auto& p : r.parts) {
+        if (!p.built) continue;
+        val o = val::object(), size = val::array();
+        for (int d = 0; d < 3; ++d) size.call<void>("push", p.hi[d] - p.lo[d]);
+        o.set("id", p.id), o.set("size", size), o.set("triangles", double(p.mesh.triangles.size()));
+        parts.call<void>("push", o);
+        if (resolution <= 0) continue;
+        const uint32_t base = uint32_t(all.vertices.size());
+        all.vertices.insert(all.vertices.end(), p.mesh.vertices.begin(), p.mesh.vertices.end());
+        colors.insert(colors.end(), p.colors.begin(), p.colors.end());
+        for (const auto& t : p.mesh.triangles) all.triangles.push_back({t[0] + base, t[1] + base, t[2] + base});
+    }
+    for (const auto& [id, text2] : r.problems) problems.set(id, text2);
+    out.set("parts", parts);
+    out.set("problems", problems);
+    out.set("notes", strings(r.notes));
+    out.set("facts", r.facts);
+    out.set("joints", r.joints), out.set("openJoints", r.open_joints), out.set("collisions", r.collisions);
+    out.set("triangles", double(all.triangles.size()));
+    out.set("ms", r.ms);
+    if (!all.triangles.empty()) {
+        set_mesh(out, all, colors);
+        last_plan = std::move(all);
+    }
+    return out;
+}
+
+val plan_stl() {
+    const std::vector<char> bytes = csg::stl_bytes(last_plan);
+    return copy_array("Uint8Array", reinterpret_cast<const uint8_t*>(bytes.data()), bytes.size());
+}
+
 }  // namespace
 
 EMSCRIPTEN_BINDINGS(vibecad) {
@@ -142,6 +203,12 @@ EMSCRIPTEN_BINDINGS(vibecad) {
     function("familiesGuide", &families_guide);
     function("assemblyGuide", &csg::assembly_guide);
     function("build", &build);
+    function("checkBreakdown", &plan::check_breakdown);
+    function("planText", &plan::plan_text);
+    function("checkPlan", &check_plan);
+    function("partBrief", &plan::part_brief);
+    function("buildPlan", &build_plan);
+    function("planStl", &plan_stl);
     function("stl", &stl);
     function("specGuide", &csg::spec_guide);
 }

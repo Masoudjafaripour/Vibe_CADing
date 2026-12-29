@@ -181,6 +181,11 @@ struct Reader {
 
 SpecError::SpecError(std::vector<std::string> p) : std::runtime_error(p.empty() ? "invalid spec" : p[0]), problems(std::move(p)) {}
 
+const std::array<float, 3>* find_color(const std::string& name) {
+    const auto it = kColors.find(name);
+    return it == kColors.end() ? nullptr : &it->second;
+}
+
 Scene parse_spec(const std::string& text) {
     json::Value root;
     try {

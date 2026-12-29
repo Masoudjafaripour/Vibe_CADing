@@ -1,0 +1,932 @@
+{
+ "kinds": {
+  "tubes": "straight round tubes welded between key points: frames, legs, arms, forks, posts",
+  "bent_bar": "one bent round bar, mirrored left and right: handlebars, handles",
+  "wheel": "tyre, rim, hub and spokes on a sideways axle",
+  "disc": "flat round disc, optionally with teeth: gears, chainrings, brake discs, pulleys, fan blades, lenses",
+  "belt": "chain or belt running around two discs; list those two discs as parts too",
+  "block": "box with rounded edges: seats, table tops, boxes, pedals, platforms",
+  "turned": "round shape, a stack of cones and cylinders: lamp shades, round bases, pots, knobs, pillars, housings, barrels",
+  "ball": "sphere"
+ },
+ "colors": [
+  "steel",
+  "aluminium",
+  "brass",
+  "copper",
+  "black",
+  "white",
+  "red",
+  "orange",
+  "yellow",
+  "green",
+  "blue",
+  "wood"
+ ],
+ "breakdown": {
+  "system": "You are a mechanical designer. Break the requested object down into the parts a workshop would make, and say where each part is.\nAll sizes are real-life sizes in millimetres. length is front to back, width is left to right.\nEach part has an id, a kind, a colour and a short description with its real size.\nKinds:\n{{KINDS}}\nRules:\n- 3 to 12 parts. Include every part a person would expect to see on the object, also the ones that hold other parts: forks, posts, brackets, columns.\n- Tubes that are welded together are ONE part. A left and right copy of the same thing is ONE part.\n- A front wheel and a rear wheel are TWO parts: front_wheel, rear_wheel.\n- \"position\" is where the part sits between the rear and the front of the object, seen from the side.\n- \"above_ground\" is the height of the middle of the part above the ground in mm. For a wheel on the ground it is the wheel's radius; for a board on top of 700 mm legs it is 700, not the thickness of the board. Think about how high the part is on the real object.\n- \"long\", \"high\" and \"wide\" are the size of the whole part in mm: front to back, upwards, left to right. A wheel is as high as it is long; its width is the tyre. A seat or a table top is long and wide but not high.\n- Every wheel needs a part that holds it, such as a frame or a fork.\n- \"details\" recalls real sizes of the main parts of this object before you list them.",
+  "example": {
+   "request": "A hand truck for moving boxes",
+   "answer": {
+    "object": "hand truck",
+    "length": 450,
+    "height": 1200,
+    "width": 480,
+    "details": "wheels 250 mm in diameter, tubes 30 mm thick, toe plate 230 mm deep and 10 mm thick",
+    "parts": [
+     {
+      "id": "frame",
+      "kind": "tubes",
+      "color": "red",
+      "what": "two upright tubes 1100 mm high, 30 mm thick, with crossbars",
+      "position": "middle",
+      "above_ground": 550,
+      "long": 150,
+      "high": 1100,
+      "wide": 300
+     },
+     {
+      "id": "toe_plate",
+      "kind": "block",
+      "color": "steel",
+      "what": "flat plate at the bottom front that slides under the box, 230 x 400 mm",
+      "position": "front",
+      "above_ground": 10,
+      "long": 230,
+      "high": 10,
+      "wide": 400
+     },
+     {
+      "id": "wheels",
+      "kind": "wheel",
+      "color": "steel",
+      "what": "left and right wheel behind the frame, 250 mm diameter",
+      "position": "rear",
+      "above_ground": 125,
+      "long": 250,
+      "high": 250,
+      "wide": 60
+     },
+     {
+      "id": "handle",
+      "kind": "bent_bar",
+      "color": "black",
+      "what": "grip at the top, bent backwards, 300 mm wide",
+      "position": "rear",
+      "above_ground": 1140,
+      "long": 120,
+      "high": 80,
+      "wide": 300
+     }
+    ]
+   }
+  },
+  "example2": {
+   "request": "A garden bench",
+   "answer": {
+    "object": "garden bench",
+    "length": 600,
+    "height": 850,
+    "width": 1200,
+    "details": "seat boards 480 mm deep and 30 mm thick, legs 40 mm thick, backrest 30 mm thick",
+    "parts": [
+     {
+      "id": "frame",
+      "kind": "tubes",
+      "color": "black",
+      "what": "front legs, rear legs that continue up as back posts, seat rails, 40 mm thick",
+      "position": "middle",
+      "above_ground": 550,
+      "long": 540,
+      "high": 850,
+      "wide": 1200
+     },
+     {
+      "id": "seat",
+      "kind": "block",
+      "color": "wood",
+      "what": "seat boards, 480 x 1200 mm, 30 mm thick",
+      "position": "middle",
+      "above_ground": 435,
+      "long": 480,
+      "high": 30,
+      "wide": 1200
+     },
+     {
+      "id": "backrest",
+      "kind": "block",
+      "color": "wood",
+      "what": "back board, 300 mm high, 1200 mm wide",
+      "position": "rear",
+      "above_ground": 700,
+      "long": 30,
+      "high": 300,
+      "wide": 1200
+     }
+    ]
+   }
+  }
+ },
+ "skeleton": {
+  "system": "You place the parts of an object in its side view. Give the key points where parts meet.\nx runs from the back (0) to the front, y is the height above the ground (0). Millimetres, real-life sizes.\nRules:\n- 3 to 12 points. \"joins\" lists every part that touches that point; most points join two or more parts.\n- Every part must be in at least one point, and all parts must be connected through shared points.\n- A part of kind tubes needs a point at each of its ends and corners.\n- A wheel has ONE point: its axle. If it stands on the ground, y of the axle is the wheel's radius.\n- A left and right pair (two front legs) shares its points: front legs and rear legs have different x.\n- First describe the side view in one or two sentences in \"view\": what is at the back, in the middle, at the front, and how high. Then give the points. Use different places for different points.",
+  "example": {
+   "answer": {
+    "view": "The wheels are at the back on the ground, axle 125 mm high. The frame starts at the front near the ground at x 220 and leans back to x 150 at 1100 mm. The toe plate is at its foot, the handle at its top.",
+    "points": [
+     {
+      "name": "axle",
+      "x": 125,
+      "y": 125,
+      "joins": [
+       "wheels",
+       "frame"
+      ]
+     },
+     {
+      "name": "frame_bottom",
+      "x": 220,
+      "y": 20,
+      "joins": [
+       "frame",
+       "toe_plate"
+      ]
+     },
+     {
+      "name": "frame_top",
+      "x": 150,
+      "y": 1100,
+      "joins": [
+       "frame",
+       "handle"
+      ]
+     }
+    ]
+   }
+  },
+  "example2": {
+   "answer": {
+    "view": "Seen from the side, the front legs stand at x 520 and the rear legs at x 60, both on the ground. The seat rails join them at 420 mm. The rear legs go on to x 0 at 850 mm and carry the backrest.",
+    "points": [
+     {
+      "name": "front_foot",
+      "x": 520,
+      "y": 0,
+      "joins": [
+       "frame"
+      ]
+     },
+     {
+      "name": "rear_foot",
+      "x": 60,
+      "y": 0,
+      "joins": [
+       "frame"
+      ]
+     },
+     {
+      "name": "front_corner",
+      "x": 520,
+      "y": 420,
+      "joins": [
+       "frame"
+      ]
+     },
+     {
+      "name": "seat_middle",
+      "x": 290,
+      "y": 420,
+      "joins": [
+       "frame",
+       "seat"
+      ]
+     },
+     {
+      "name": "rear_corner",
+      "x": 60,
+      "y": 420,
+      "joins": [
+       "frame"
+      ]
+     },
+     {
+      "name": "back_middle",
+      "x": 20,
+      "y": 700,
+      "joins": [
+       "frame",
+       "backrest"
+      ]
+     },
+     {
+      "name": "back_top",
+      "x": 0,
+      "y": 850,
+      "joins": [
+       "frame"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "schemas": {
+  "breakdown": {
+   "type": "object",
+   "properties": {
+    "object": {
+     "type": "string"
+    },
+    "length": {
+     "type": "integer"
+    },
+    "height": {
+     "type": "integer"
+    },
+    "width": {
+     "type": "integer"
+    },
+    "details": {
+     "type": "string",
+     "maxLength": 200
+    },
+    "parts": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "id": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{1,24}$"
+       },
+       "kind": {
+        "type": "string",
+        "enum": "$KINDS"
+       },
+       "color": {
+        "type": "string",
+        "enum": "$COLORS"
+       },
+       "what": {
+        "type": "string",
+        "maxLength": 110
+       },
+       "position": {
+        "type": "string",
+        "enum": [
+         "rear",
+         "behind_middle",
+         "middle",
+         "ahead_of_middle",
+         "front",
+         "whole_length"
+        ]
+       },
+       "above_ground": {
+        "type": "integer"
+       },
+       "long": {
+        "type": "integer"
+       },
+       "high": {
+        "type": "integer"
+       },
+       "wide": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "id",
+       "kind",
+       "color",
+       "what",
+       "position",
+       "above_ground",
+       "long",
+       "high",
+       "wide"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 3,
+     "maxItems": 12
+    }
+   },
+   "required": [
+    "object",
+    "length",
+    "height",
+    "width",
+    "details",
+    "parts"
+   ],
+   "additionalProperties": false
+  },
+  "skeleton": {
+   "type": "object",
+   "properties": {
+    "view": {
+     "type": "string",
+     "maxLength": 420
+    },
+    "points": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "name": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_]{1,24}$"
+       },
+       "x": {
+        "type": "integer"
+       },
+       "y": {
+        "type": "integer"
+       },
+       "joins": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "enum": "$IDS"
+        },
+        "minItems": 1,
+        "maxItems": 6
+       }
+      },
+      "required": [
+       "name",
+       "x",
+       "y",
+       "joins"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 2,
+     "maxItems": 12
+    }
+   },
+   "required": [
+    "view",
+    "points"
+   ],
+   "additionalProperties": false
+  },
+  "judge": {
+   "type": "object",
+   "properties": {
+    "looks_right": {
+     "type": "boolean"
+    },
+    "fixes": {
+     "type": "array",
+     "items": {
+      "type": "object",
+      "properties": {
+       "part": {
+        "type": "string",
+        "enum": "$IDS"
+       },
+       "dimension": {
+        "type": "string",
+        "enum": [
+         "long",
+         "high",
+         "wide"
+        ]
+       },
+       "should_be": {
+        "type": "integer"
+       }
+      },
+      "required": [
+       "part",
+       "dimension",
+       "should_be"
+      ],
+      "additionalProperties": false
+     },
+     "minItems": 0,
+     "maxItems": 3
+    }
+   },
+   "required": [
+    "looks_right",
+    "fixes"
+   ],
+   "additionalProperties": false
+  }
+ },
+ "part": {
+  "order": [
+   "wheel",
+   "disc",
+   "tubes",
+   "bent_bar",
+   "block",
+   "turned",
+   "ball",
+   "belt"
+  ],
+  "system": "You make ONE part of an object as JSON. Millimetres, real-life sizes. The object is seen from the side: x to the front, y up. Left and right are mirror images.\nKind {{KIND}}: {{HOW}}\nThe part must reach every one of its key points, so that it touches its neighbours there.",
+  "retry": "The part does not fit yet: {{PROBLEM}}\nReturn the whole corrected JSON.",
+  "judge_retry": "A reviewer measured the part: it is {{IS}} mm {{DIM}}, but should be about {{SHOULD}} mm {{DIM}}. Change its size.\nReturn the whole corrected JSON.",
+  "kinds": {
+   "tubes": {
+    "how": "straight tubes between two key points. \"pair\" false is ONE tube in the middle plane; \"pair\" true is TWO tubes, one left and one right, as wide apart as needed. Tubes that pass a wheel in the middle must be a pair. Legs and side rails are pairs; a central post is one tube. The crossbars that tie a pair together are added for you. List the tubes the real object has, each once, without extra diagonals. Every key point needs a tube that ends there.",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "tubes": {
+       "type": "array",
+       "minItems": 1,
+       "maxItems": 12,
+       "items": {
+        "type": "object",
+        "properties": {
+         "from": {
+          "type": "string",
+          "enum": "$POINTS"
+         },
+         "to": {
+          "type": "string",
+          "enum": "$POINTS"
+         },
+         "diameter": {
+          "type": "integer"
+         },
+         "pair": {
+          "type": "boolean"
+         }
+        },
+        "required": [
+         "from",
+         "to",
+         "diameter",
+         "pair"
+        ],
+        "additionalProperties": false
+       }
+      }
+     },
+     "required": [
+      "tubes"
+     ],
+     "additionalProperties": false
+    },
+    "example": {
+     "brief": "Object: hand truck, 450 long, 1200 high, 480 wide.\nPart to make: frame (tubes): two upright tubes 30 mm thick, with crossbars\nIts key points (side view, x to the front, y up):\n- axle (125, 125), joined to wheels\n- frame_bottom (220, 20), joined to toe_plate\n- frame_top (150, 1100), joined to handle\nDistances: axle to frame_bottom 142, axle to frame_top 975, frame_bottom to frame_top 1082\nNeighbour wheels: a wheel 250 mm in diameter and 60 mm wide, one on each side",
+     "answer": {
+      "tubes": [
+       {
+        "from": "frame_bottom",
+        "to": "frame_top",
+        "diameter": 30,
+        "pair": true
+       },
+       {
+        "from": "axle",
+        "to": "frame_bottom",
+        "diameter": 25,
+        "pair": true
+       }
+      ]
+     }
+    }
+   },
+   "bent_bar": {
+    "how": "one round bar that starts in the middle at the key point. \"path\" lists the bends of one half, measured from the key point: forward, up and side (distance from the middle). The other half is mirrored.",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "at": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": "$POINTS"
+       },
+       "minItems": 1,
+       "maxItems": 1
+      },
+      "diameter": {
+       "type": "integer"
+      },
+      "path": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "forward": {
+          "type": "integer"
+         },
+         "up": {
+          "type": "integer"
+         },
+         "side": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "forward",
+         "up",
+         "side"
+        ],
+        "additionalProperties": false
+       },
+       "minItems": 1,
+       "maxItems": 6
+      }
+     },
+     "required": [
+      "at",
+      "diameter",
+      "path"
+     ],
+     "additionalProperties": false
+    },
+    "example": {
+     "brief": "Object: hand truck, 450 long, 1200 high, 480 wide.\nPart to make: handle (bent_bar): grip at the top, bent backwards, 300 mm wide\nIts key points (side view, x to the front, y up):\n- frame_top (150, 1100), joined to frame",
+     "answer": {
+      "at": [
+       "frame_top"
+      ],
+      "diameter": 28,
+      "path": [
+       {
+        "forward": 0,
+        "up": 0,
+        "side": 130
+       },
+       {
+        "forward": -60,
+        "up": 60,
+        "side": 150
+       },
+       {
+        "forward": -120,
+        "up": 70,
+        "side": 150
+       }
+      ]
+     }
+    }
+   },
+   "wheel": {
+    "how": "a wheel on a sideways axle. \"at\" lists the key points where it sits. \"width\" is the tyre width. \"spokes\" 0 is a solid wheel, 5 is a cast wheel, 24 or more is wire spokes. \"pair\" false is ONE wheel in the middle; \"pair\" true is TWO wheels, one left and one right.",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "at": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": "$POINTS"
+       },
+       "minItems": 1,
+       "maxItems": 4
+      },
+      "diameter": {
+       "type": "integer"
+      },
+      "width": {
+       "type": "integer"
+      },
+      "spokes": {
+       "type": "integer"
+      },
+      "pair": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "at",
+      "diameter",
+      "width",
+      "spokes",
+      "pair"
+     ],
+     "additionalProperties": false
+    },
+    "example": {
+     "brief": "Object: hand truck, 450 long, 1200 high, 480 wide.\nPart to make: wheels (wheel): left and right wheel behind the frame, 250 mm diameter\nIts key points (side view, x to the front, y up):\n- axle (125, 125), joined to frame\n  the axle is 125 mm above the ground, so a wheel standing on the ground has diameter 250",
+     "answer": {
+      "at": [
+       "axle"
+      ],
+      "diameter": 250,
+      "width": 60,
+      "spokes": 0,
+      "pair": true
+     }
+    }
+   },
+   "disc": {
+    "how": "a flat round disc. \"facing\" side: it sits on a sideways axle like a wheel, beside whatever else is on that axle (gears, chainrings, brake discs); facing front: it looks to the front, like a fan or a lens. \"teeth\" 0 is a plain disc.",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "at": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": "$POINTS"
+       },
+       "minItems": 1,
+       "maxItems": 1
+      },
+      "diameter": {
+       "type": "integer"
+      },
+      "thickness": {
+       "type": "integer"
+      },
+      "teeth": {
+       "type": "integer"
+      },
+      "facing": {
+       "type": "string",
+       "enum": [
+        "side",
+        "front"
+       ]
+      }
+     },
+     "required": [
+      "at",
+      "diameter",
+      "thickness",
+      "teeth",
+      "facing"
+     ],
+     "additionalProperties": false
+    },
+    "example": {
+     "brief": "Object: hand winch, 300 long, 260 high, 220 wide.\nPart to make: gear (disc): large gear on the drum axle, 160 mm\nIts key points (side view, x to the front, y up):\n- drum_axle (150, 130), joined to frame, drum",
+     "answer": {
+      "at": [
+       "drum_axle"
+      ],
+      "diameter": 160,
+      "thickness": 12,
+      "teeth": 40,
+      "facing": "side"
+     }
+    }
+   },
+   "belt": {
+    "how": "a chain or belt around the two discs at \"from\" and \"to\"; it follows their size.",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "from": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": "$POINTS"
+       },
+       "minItems": 1,
+       "maxItems": 1
+      },
+      "to": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": "$POINTS"
+       },
+       "minItems": 1,
+       "maxItems": 1
+      },
+      "thickness": {
+       "type": "integer"
+      }
+     },
+     "required": [
+      "from",
+      "to",
+      "thickness"
+     ],
+     "additionalProperties": false
+    },
+    "example": {
+     "brief": "Object: conveyor drive, 500 long, 300 high, 200 wide.\nPart to make: chain (belt): chain between motor and roller\nIts key points (side view, x to the front, y up):\n- motor_shaft (80, 100), joined to motor_gear\n- roller_shaft (400, 200), joined to roller_gear\nNeighbour motor_gear: a disc 60 mm in diameter\nNeighbour roller_gear: a disc 140 mm in diameter",
+     "answer": {
+      "from": [
+       "motor_shaft"
+      ],
+      "to": [
+       "roller_shaft"
+      ],
+      "thickness": 8
+     }
+    }
+   },
+   "block": {
+    "how": "a box with rounded edges, placed at one key point. length is front to back, width is left to right. \"anchor\" says which face sits on the key point: bottom (the box is above the point), top (it hangs below) or center. \"tilt\" leans it backwards, in degrees. \"hollow\" true makes an open box or tray. \"pair\" true makes a left and a right copy (armrests, pedals).",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "at": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": "$POINTS"
+       },
+       "minItems": 1,
+       "maxItems": 1
+      },
+      "anchor": {
+       "type": "string",
+       "enum": [
+        "bottom",
+        "top",
+        "center"
+       ]
+      },
+      "length": {
+       "type": "integer"
+      },
+      "height": {
+       "type": "integer"
+      },
+      "width": {
+       "type": "integer"
+      },
+      "round": {
+       "type": "integer"
+      },
+      "tilt": {
+       "type": "integer"
+      },
+      "hollow": {
+       "type": "boolean"
+      },
+      "pair": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "at",
+      "anchor",
+      "length",
+      "height",
+      "width",
+      "round",
+      "tilt",
+      "hollow",
+      "pair"
+     ],
+     "additionalProperties": false
+    },
+    "example": {
+     "brief": "Object: hand truck, 450 long, 1200 high, 480 wide.\nPart to make: toe_plate (block): flat plate at the bottom front that slides under the box, 230 x 400 mm; planned size 230 long, 10 high, 400 wide\nIts key points (side view, x to the front, y up):\n- frame_bottom (220, 20), joined to frame",
+     "answer": {
+      "at": [
+       "frame_bottom"
+      ],
+      "anchor": "center",
+      "length": 230,
+      "height": 10,
+      "width": 400,
+      "round": 3,
+      "tilt": 0,
+      "hollow": false,
+      "pair": false
+     }
+    }
+   },
+   "turned": {
+    "how": "a round shape. \"sections\" are stacked from bottom to top; each is a cylinder or a cone. \"anchor\" says which end sits on the key point: bottom (the shape is above the point), top (it hangs below) or center. \"axis\" up is standing, forward is lying and pointing to the front. \"pair\" true makes a left and a right copy (legs).",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "at": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": "$POINTS"
+       },
+       "minItems": 1,
+       "maxItems": 4
+      },
+      "anchor": {
+       "type": "string",
+       "enum": [
+        "bottom",
+        "top",
+        "center"
+       ]
+      },
+      "sections": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "properties": {
+         "bottom_diameter": {
+          "type": "integer"
+         },
+         "top_diameter": {
+          "type": "integer"
+         },
+         "height": {
+          "type": "integer"
+         }
+        },
+        "required": [
+         "bottom_diameter",
+         "top_diameter",
+         "height"
+        ],
+        "additionalProperties": false
+       },
+       "minItems": 1,
+       "maxItems": 6
+      },
+      "axis": {
+       "type": "string",
+       "enum": [
+        "up",
+        "forward"
+       ]
+      },
+      "pair": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "at",
+      "anchor",
+      "sections",
+      "axis",
+      "pair"
+     ],
+     "additionalProperties": false
+    },
+    "example": {
+     "brief": "Object: bar stool, 400 long, 750 high, 400 wide.\nPart to make: foot (turned): round heavy foot on the floor, 380 mm\nIts key points (side view, x to the front, y up):\n- floor (200, 0), joined to column",
+     "answer": {
+      "at": [
+       "floor"
+      ],
+      "anchor": "bottom",
+      "sections": [
+       {
+        "bottom_diameter": 380,
+        "top_diameter": 370,
+        "height": 15
+       },
+       {
+        "bottom_diameter": 370,
+        "top_diameter": 70,
+        "height": 25
+       }
+      ],
+      "axis": "up",
+      "pair": false
+     }
+    }
+   },
+   "ball": {
+    "how": "a sphere centred on its key point. \"pair\" true makes a left and a right copy.",
+    "schema": {
+     "type": "object",
+     "properties": {
+      "at": {
+       "type": "array",
+       "items": {
+        "type": "string",
+        "enum": "$POINTS"
+       },
+       "minItems": 1,
+       "maxItems": 4
+      },
+      "diameter": {
+       "type": "integer"
+      },
+      "pair": {
+       "type": "boolean"
+      }
+     },
+     "required": [
+      "at",
+      "diameter",
+      "pair"
+     ],
+     "additionalProperties": false
+    },
+    "example": {
+     "brief": "Object: gear lever, 80 long, 200 high, 60 wide.\nPart to make: knob (ball): round grip on top, 45 mm\nIts key points (side view, x to the front, y up):\n- lever_top (40, 180), joined to lever",
+     "answer": {
+      "at": [
+       "lever_top"
+      ],
+      "diameter": 45,
+      "pair": false
+     }
+    }
+   }
+  }
+ },
+ "judge": {
+  "system": "You review a finished CAD assembly. You get the plan and the sizes that were measured on the real geometry. Decide whether each part has a believable size for this object. Report only clear mistakes, such as a seat as large as a table or a wheel far too small: the part, the wrong dimension and what it should be in mm. If nothing is clearly wrong, looks_right is true and fixes is empty.",
+  "user": "{{PLAN}}\nMeasured:\n{{FACTS}}"
+ }
+}

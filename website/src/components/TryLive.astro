@@ -188,7 +188,7 @@ const btn = "border border-line-strong px-4 py-2 font-mono text-[11px] tracking-
   import assemblyPrompt from "../../../src/live_cad/assembly_prompt.json";
   import recordedAssembly from "../../../src/live_cad/recorded_assembly.json";
   import {
-    generateAssembly, generatePart, loadGeometryEngine, loadModel, modelLoaded, unloadModel, webgpuStatus,
+    generateAssembly, generatePart, gpuUse, loadGeometryEngine, loadModel, modelLoaded, unloadModel, webgpuStatus,
     type AssemblyAttempt, type Attempt, type BuildResult, type PartEdit, type PartSpecs,
   } from "../scripts/live-cad";
   import {
@@ -224,7 +224,11 @@ const btn = "border border-line-strong px-4 py-2 font-mono text-[11px] tracking-
   const engine = () => loadGeometryEngine(canvas.dataset.base!);
   const verdictClass = (v: string) => v === "printable" ? "text-ok" : v === "printable with supports" ? "text-warn" : "text-bad";
 
+  const plannerRuns = () => gpuUse.by === "planner";
+  const PLANNER_BUSY = "The planner above is using the model. Try again when it has finished.";
+
   function setButtons() {
+    if (!plannerRuns()) gpuUse.by = busy ? "parts" : "";
     runBtn.disabled = asmRun.disabled = busy || !gpuOk;
     editBtn.disabled = busy || !gpuOk || !currentPart;
     asmEdit.disabled = busy || !gpuOk || !currentAssembly;
@@ -305,7 +309,7 @@ const btn = "border border-line-strong px-4 py-2 font-mono text-[11px] tracking-
   let mode: "v1" | "v2" = (() => { try { return localStorage.getItem("vibecad-mode") === "v2" ? "v2" : "v1"; } catch { return "v1"; } })();
   let lastBuildInWorker = false;
   async function setMode(m: "v1" | "v2") {
-    if (busy) return;
+    if (busy || plannerRuns()) return;
     mode = m;
     try { localStorage.setItem("vibecad-mode", m); } catch { /* not kept */ }
     button("mode-v1").setAttribute("aria-pressed", String(m === "v1"));
@@ -327,7 +331,7 @@ const btn = "border border-line-strong px-4 py-2 font-mono text-[11px] tracking-
   button("mode-v2").addEventListener("click", () => setMode("v2"));
   if (mode === "v2") setMode("v2");
   promptBox.addEventListener("focus", async () => {  // v2: warm up while the visitor types (cached models only)
-    if (mode !== "v2" || busy || !gpuOk) return;
+    if (mode !== "v2" || busy || plannerRuns() || !gpuOk) return;
     const opt = modelSel.selectedOptions[0];
     if (await warmUp(!gpuF16 && opt.dataset.f32 ? opt.dataset.f32 : opt.value, (f) => progress(f))) setButtons();
   });
@@ -335,6 +339,7 @@ const btn = "border border-line-strong px-4 py-2 font-mono text-[11px] tracking-
   async function runPartFast(request: string, target: (PartEdit & { name: string }) | null) {
     const opt = modelSel.selectedOptions[0];
     status(`Loading ${opt.textContent}…`);
+    if (modelLoaded()) await unloadModel();  // the planner may have left its model on the GPU
     await loadFastModel(!gpuF16 && opt.dataset.f32 ? opt.dataset.f32 : opt.value, (f, t) => { progress(f); status(t.length > 110 ? t.slice(0, 110) + "…" : t); });
     progress(1);
     const t0 = performance.now();
@@ -354,6 +359,7 @@ const btn = "border border-line-strong px-4 py-2 font-mono text-[11px] tracking-
 
   async function runPart(edit: boolean) {
     if (busy) return;
+    if (plannerRuns()) return status(PLANNER_BUSY);
     const request = promptBox.value.trim();
     if (!request) return status("Describe a part first.");
     const target = edit ? currentPart : null;
@@ -432,7 +438,7 @@ const btn = "border border-line-strong px-4 py-2 font-mono text-[11px] tracking-
     if (modelLoaded() || fastModelLoaded()) idleTimer = window.setTimeout(() => freeModel("GPU memory freed after 3 idle minutes."), IDLE_MS);
   }
   async function freeModel(message: string) {
-    if (busy || !(modelLoaded() || fastModelLoaded())) return;
+    if (busy || plannerRuns() || !(modelLoaded() || fastModelLoaded())) return;
     clearTimeout(idleTimer);
     await unloadModel();
     await unloadFastModel();
@@ -525,6 +531,7 @@ const btn = "border border-line-strong px-4 py-2 font-mono text-[11px] tracking-
 
   async function runAssembly(edit: boolean) {
     if (busy) return;
+    if (plannerRuns()) return asmStatus(PLANNER_BUSY);
     if (bin.length < 2) return asmStatus("Make at least two parts above first (or load the demo parts).");
     const instruction = asmPrompt.value.trim();
     if (!instruction) return asmStatus("Type an instruction first.");
