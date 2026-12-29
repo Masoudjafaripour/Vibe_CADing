@@ -79,12 +79,13 @@ let llm: ChatEngine | null = null;
 let llmModel = "";
 
 // Browser tests set window.__vibecadTestLLM to stand in for the model (inference needs a real GPU).
-type TestLLM = (messages: Msg[]) => Promise<string>;
+type TestLLM = (messages: Msg[], schema: object, maxTokens: number, temperature: number) => Promise<string>;
 const testLLM = (): TestLLM | undefined => (globalThis as { __vibecadTestLLM?: TestLLM }).__vibecadTestLLM;
 
 export async function loadModel(modelId: string, onProgress: (fraction: number, text: string) => void) {
   if (testLLM()) return onProgress(1, "test model");
   if (llm && llmModel === modelId) return;
+  if (llm) await unloadModel();  // one model in GPU memory at a time
   const { CreateWebWorkerMLCEngine } = await import("@mlc-ai/web-llm");
   const worker = new Worker(new URL("./llm-worker.ts", import.meta.url), { type: "module" });
   llm = (await CreateWebWorkerMLCEngine(worker, modelId, {
@@ -102,15 +103,19 @@ export async function unloadModel() {
 }
 export const modelLoaded = () => llm !== null;
 
-async function complete(messages: Msg[], onToken: (text: string) => void, schema: object = prompt.schema): Promise<string> {
+// Which demo is using the model right now ("" = none): the part demo and the planner share one GPU.
+export const gpuUse = { by: "" as "" | "parts" | "planner" };
+
+export async function complete(messages: Msg[], onToken: (text: string) => void, schema: object = prompt.schema,
+                               maxTokens = MAX_TOKENS, temperature = 0): Promise<string> {
   const test = testLLM();
-  if (test) return test(messages).then((t) => (onToken(t), t));
+  if (test) return test(messages, schema, maxTokens, temperature).then((t) => (onToken(t), t));
   if (!llm) throw new Error("model not loaded");
   const stream = await llm.chat.completions.create({
     messages,
     stream: true,
-    temperature: 0,
-    max_tokens: MAX_TOKENS,
+    temperature,
+    max_tokens: maxTokens,
     response_format: { type: "json_object", schema: JSON.stringify(schema) },
     extra_body: { enable_thinking: false },  // Qwen3: answer directly
   });

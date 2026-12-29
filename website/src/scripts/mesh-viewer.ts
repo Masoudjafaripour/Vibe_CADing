@@ -44,7 +44,8 @@ export function mountMeshViewer(canvas: HTMLCanvasElement) {
   });
 
   return {
-    show(positions: Float32Array, indices: Uint32Array, colors: Float32Array) {
+    // keepView: replace the mesh without moving the camera (an object that is being built up)
+    show(positions: Float32Array, indices: Uint32Array, colors: Float32Array, keepView = false) {
       if (mesh) {
         scene.remove(mesh);
         mesh.geometry.dispose();
@@ -62,6 +63,7 @@ export function mountMeshViewer(canvas: HTMLCanvasElement) {
       const radius = box.getSize(new THREE.Vector3()).length() / 2;
       grid.position.y = box.min.y;
       grid.scale.setScalar(Math.max(radius / 60, 0.5));
+      if (keepView) return;
       controls.target.copy(center);
       camera.position.copy(center).add(new THREE.Vector3(1, 0.65, 1.15).normalize().multiplyScalar(radius * 3.1));
     },

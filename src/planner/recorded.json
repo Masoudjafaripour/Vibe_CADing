@@ -1,0 +1,620 @@
+{
+ "model": "Qwen3.5-4B (4-bit, as in the browser)",
+ "request": "A road bike",
+ "plan": {
+  "object": "road bike",
+  "length": 1800,
+  "height": 1000,
+  "width": 600,
+  "details": "frame 40x40 mm tubes, wheels 700x25c, handlebars 30 mm thick, seat 300x300 mm",
+  "parts": [
+   {
+    "id": "frame",
+    "kind": "tubes",
+    "color": "red",
+    "what": "main triangle, seat tube, down tube, chain stays, seat stays, head tube, fork, 40 mm thick",
+    "position": "middle",
+    "above_ground": 500,
+    "long": 1800,
+    "high": 1000,
+    "wide": 600
+   },
+   {
+    "id": "front_wheel",
+    "kind": "wheel",
+    "color": "black",
+    "what": "front tyre, rim, hub, spokes, 700x25c",
+    "position": "front",
+    "above_ground": 350,
+    "long": 700,
+    "high": 700,
+    "wide": 250
+   },
+   {
+    "id": "rear_wheel",
+    "kind": "wheel",
+    "color": "black",
+    "what": "rear tyre, rim, hub, spokes, 700x25c",
+    "position": "rear",
+    "above_ground": 350,
+    "long": 700,
+    "high": 700,
+    "wide": 250
+   },
+   {
+    "id": "handlebars",
+    "kind": "bent_bar",
+    "color": "black",
+    "what": "handlebar stem and curved bars, 30 mm thick",
+    "position": "front",
+    "above_ground": 950,
+    "long": 120,
+    "high": 80,
+    "wide": 300
+   },
+   {
+    "id": "seat",
+    "kind": "block",
+    "color": "black",
+    "what": "seat post and saddle, 300 mm long, 300 mm wide, 30 mm thick",
+    "position": "middle",
+    "above_ground": 700,
+    "long": 300,
+    "high": 30,
+    "wide": 300
+   },
+   {
+    "id": "crankset",
+    "kind": "disc",
+    "color": "aluminium",
+    "what": "chainrings with teeth, pedal arms, 100 mm diameter",
+    "position": "middle",
+    "above_ground": 300,
+    "long": 100,
+    "high": 100,
+    "wide": 100
+   }
+  ],
+  "points": [
+   {
+    "name": "rear_axle",
+    "x": 350,
+    "y": 350,
+    "joins": [
+     "rear_wheel",
+     "frame"
+    ]
+   },
+   {
+    "name": "front_axle",
+    "x": 1450,
+    "y": 350,
+    "joins": [
+     "front_wheel",
+     "frame"
+    ]
+   },
+   {
+    "name": "bottom_bracket",
+    "x": 900,
+    "y": 300,
+    "joins": [
+     "frame",
+     "crankset"
+    ]
+   },
+   {
+    "name": "seat_mount",
+    "x": 900,
+    "y": 700,
+    "joins": [
+     "frame",
+     "seat"
+    ]
+   },
+   {
+    "name": "handle_base",
+    "x": 1584,
+    "y": 950,
+    "joins": [
+     "frame",
+     "handlebars"
+    ]
+   }
+  ]
+ },
+ "specs": {
+  "front_wheel": {
+   "at": [
+    "front_axle"
+   ],
+   "diameter": 700,
+   "width": 250,
+   "spokes": 24,
+   "pair": false
+  },
+  "rear_wheel": {
+   "at": [
+    "rear_axle"
+   ],
+   "diameter": 700,
+   "width": 250,
+   "spokes": 24,
+   "pair": false
+  },
+  "crankset": {
+   "at": [
+    "bottom_bracket"
+   ],
+   "diameter": 100,
+   "thickness": 40,
+   "teeth": 44,
+   "facing": "front"
+  },
+  "frame": {
+   "tubes": [
+    {
+     "from": "rear_axle",
+     "to": "front_axle",
+     "diameter": 40,
+     "pair": true
+    },
+    {
+     "from": "rear_axle",
+     "to": "bottom_bracket",
+     "diameter": 40,
+     "pair": true
+    },
+    {
+     "from": "rear_axle",
+     "to": "seat_mount",
+     "diameter": 40,
+     "pair": true
+    },
+    {
+     "from": "front_axle",
+     "to": "bottom_bracket",
+     "diameter": 40,
+     "pair": true
+    },
+    {
+     "from": "front_axle",
+     "to": "seat_mount",
+     "diameter": 40,
+     "pair": true
+    },
+    {
+     "from": "bottom_bracket",
+     "to": "seat_mount",
+     "diameter": 40,
+     "pair": true
+    },
+    {
+     "from": "bottom_bracket",
+     "to": "handle_base",
+     "diameter": 40,
+     "pair": true
+    },
+    {
+     "from": "seat_mount",
+     "to": "handle_base",
+     "diameter": 40,
+     "pair": true
+    }
+   ]
+  },
+  "handlebars": {
+   "at": [
+    "handle_base"
+   ],
+   "diameter": 30,
+   "path": [
+    {
+     "forward": 0,
+     "up": 0,
+     "side": 150
+    },
+    {
+     "forward": -60,
+     "up": 40,
+     "side": 150
+    },
+    {
+     "forward": -120,
+     "up": 30,
+     "side": 150
+    }
+   ]
+  },
+  "seat": {
+   "at": [
+    "seat_mount"
+   ],
+   "anchor": "top",
+   "length": 300,
+   "height": 30,
+   "width": 300,
+   "round": 3,
+   "tilt": 0,
+   "hollow": false,
+   "pair": false
+  }
+ },
+ "trace": [
+  {
+   "step": "breakdown",
+   "tokens": 445,
+   "answer": {
+    "object": "road bike",
+    "length": 1800,
+    "height": 1000,
+    "width": 600,
+    "details": "frame 40x40 mm tubes, wheels 700x25c, handlebars 30 mm thick, seat 300x300 mm",
+    "parts": [
+     {
+      "id": "frame",
+      "kind": "tubes",
+      "color": "red",
+      "what": "main triangle, seat tube, down tube, chain stays, seat stays, head tube, fork, 40 mm thick",
+      "position": "middle",
+      "above_ground": 500,
+      "long": 1800,
+      "high": 1000,
+      "wide": 600
+     },
+     {
+      "id": "front_wheel",
+      "kind": "wheel",
+      "color": "black",
+      "what": "front tyre, rim, hub, spokes, 700x25c",
+      "position": "front",
+      "above_ground": 350,
+      "long": 700,
+      "high": 700,
+      "wide": 250
+     },
+     {
+      "id": "rear_wheel",
+      "kind": "wheel",
+      "color": "black",
+      "what": "rear tyre, rim, hub, spokes, 700x25c",
+      "position": "rear",
+      "above_ground": 350,
+      "long": 700,
+      "high": 700,
+      "wide": 250
+     },
+     {
+      "id": "handlebars",
+      "kind": "bent_bar",
+      "color": "black",
+      "what": "handlebar stem and curved bars, 30 mm thick",
+      "position": "front",
+      "above_ground": 950,
+      "long": 120,
+      "high": 80,
+      "wide": 300
+     },
+     {
+      "id": "seat",
+      "kind": "block",
+      "color": "black",
+      "what": "seat post and saddle, 300x300 mm",
+      "position": "middle",
+      "above_ground": 700,
+      "long": 300,
+      "high": 300,
+      "wide": 300
+     },
+     {
+      "id": "crankset",
+      "kind": "disc",
+      "color": "aluminium",
+      "what": "chainrings with teeth, pedal arms, 100 mm diameter",
+      "position": "middle",
+      "above_ground": 300,
+      "long": 100,
+      "high": 100,
+      "wide": 100
+     }
+    ]
+   }
+  },
+  {
+   "step": "breakdown",
+   "tokens": 454,
+   "answer": {
+    "object": "road bike",
+    "length": 1800,
+    "height": 1000,
+    "width": 600,
+    "details": "frame 40x40 mm tubes, wheels 700x25c, handlebars 30 mm thick, seat 300x300 mm",
+    "parts": [
+     {
+      "id": "frame",
+      "kind": "tubes",
+      "color": "red",
+      "what": "main triangle, seat tube, down tube, chain stays, seat stays, head tube, fork, 40 mm thick",
+      "position": "middle",
+      "above_ground": 500,
+      "long": 1800,
+      "high": 1000,
+      "wide": 600
+     },
+     {
+      "id": "front_wheel",
+      "kind": "wheel",
+      "color": "black",
+      "what": "front tyre, rim, hub, spokes, 700x25c",
+      "position": "front",
+      "above_ground": 350,
+      "long": 700,
+      "high": 700,
+      "wide": 250
+     },
+     {
+      "id": "rear_wheel",
+      "kind": "wheel",
+      "color": "black",
+      "what": "rear tyre, rim, hub, spokes, 700x25c",
+      "position": "rear",
+      "above_ground": 350,
+      "long": 700,
+      "high": 700,
+      "wide": 250
+     },
+     {
+      "id": "handlebars",
+      "kind": "bent_bar",
+      "color": "black",
+      "what": "handlebar stem and curved bars, 30 mm thick",
+      "position": "front",
+      "above_ground": 950,
+      "long": 120,
+      "high": 80,
+      "wide": 300
+     },
+     {
+      "id": "seat",
+      "kind": "block",
+      "color": "black",
+      "what": "seat post and saddle, 300 mm long, 300 mm wide, 30 mm thick",
+      "position": "middle",
+      "above_ground": 700,
+      "long": 300,
+      "high": 30,
+      "wide": 300
+     },
+     {
+      "id": "crankset",
+      "kind": "disc",
+      "color": "aluminium",
+      "what": "chainrings with teeth, pedal arms, 100 mm diameter",
+      "position": "middle",
+      "above_ground": 300,
+      "long": 100,
+      "high": 100,
+      "wide": 100
+     }
+    ]
+   }
+  },
+  {
+   "step": "skeleton",
+   "tokens": 199,
+   "answer": {
+    "view": "The rear wheel sits at the back on the ground, axle 350 mm high. The main frame triangle rises from the bottom bracket to the seat post and head tube. The seat is mounted high on the seat tube, and the handlebars extend forward and up at the front.",
+    "points": [
+     {
+      "name": "rear_axle",
+      "x": 350,
+      "y": 350,
+      "joins": [
+       "rear_wheel",
+       "frame"
+      ]
+     },
+     {
+      "name": "front_axle",
+      "x": 1450,
+      "y": 350,
+      "joins": [
+       "front_wheel",
+       "frame"
+      ]
+     },
+     {
+      "name": "bottom_bracket",
+      "x": 900,
+      "y": 300,
+      "joins": [
+       "frame",
+       "crankset"
+      ]
+     },
+     {
+      "name": "seat_mount",
+      "x": 900,
+      "y": 700,
+      "joins": [
+       "frame",
+       "seat"
+      ]
+     },
+     {
+      "name": "handle_base",
+      "x": 1584,
+      "y": 950,
+      "joins": [
+       "frame",
+       "handlebars"
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "step": "front_wheel",
+   "tokens": 31,
+   "answer": {
+    "at": [
+     "front_axle"
+    ],
+    "diameter": 700,
+    "width": 250,
+    "spokes": 24,
+    "pair": false
+   }
+  },
+  {
+   "step": "rear_wheel",
+   "tokens": 31,
+   "answer": {
+    "at": [
+     "rear_axle"
+    ],
+    "diameter": 700,
+    "width": 250,
+    "spokes": 24,
+    "pair": false
+   }
+  },
+  {
+   "step": "crankset",
+   "tokens": 31,
+   "answer": {
+    "at": [
+     "bottom_bracket"
+    ],
+    "diameter": 100,
+    "thickness": 40,
+    "teeth": 44,
+    "facing": "front"
+   }
+  },
+  {
+   "step": "frame",
+   "tokens": 177,
+   "answer": {
+    "tubes": [
+     {
+      "from": "rear_axle",
+      "to": "front_axle",
+      "diameter": 40,
+      "pair": true
+     },
+     {
+      "from": "rear_axle",
+      "to": "bottom_bracket",
+      "diameter": 40,
+      "pair": true
+     },
+     {
+      "from": "rear_axle",
+      "to": "seat_mount",
+      "diameter": 40,
+      "pair": true
+     },
+     {
+      "from": "front_axle",
+      "to": "bottom_bracket",
+      "diameter": 40,
+      "pair": true
+     },
+     {
+      "from": "front_axle",
+      "to": "seat_mount",
+      "diameter": 40,
+      "pair": true
+     },
+     {
+      "from": "bottom_bracket",
+      "to": "seat_mount",
+      "diameter": 40,
+      "pair": true
+     },
+     {
+      "from": "bottom_bracket",
+      "to": "handle_base",
+      "diameter": 40,
+      "pair": true
+     },
+     {
+      "from": "seat_mount",
+      "to": "handle_base",
+      "diameter": 40,
+      "pair": true
+     }
+    ]
+   }
+  },
+  {
+   "step": "handlebars",
+   "tokens": 63,
+   "answer": {
+    "at": [
+     "handle_base"
+    ],
+    "diameter": 30,
+    "path": [
+     {
+      "forward": 0,
+      "up": 0,
+      "side": 150
+     },
+     {
+      "forward": -60,
+      "up": 40,
+      "side": 150
+     },
+     {
+      "forward": -120,
+      "up": 30,
+      "side": 150
+     }
+    ]
+   }
+  },
+  {
+   "step": "seat",
+   "tokens": 46,
+   "answer": {
+    "at": [
+     "seat_mount"
+    ],
+    "anchor": "top",
+    "length": 300,
+    "height": 30,
+    "width": 300,
+    "round": 3,
+    "tilt": 0,
+    "hollow": false,
+    "pair": false
+   }
+  },
+  {
+   "step": "judge",
+   "tokens": 122,
+   "answer": {
+    "looks_right": false,
+    "fixes": [
+     {
+      "part": "front_wheel",
+      "dimension": "long",
+      "should_be": 700
+     },
+     {
+      "part": "rear_wheel",
+      "dimension": "long",
+      "should_be": 700
+     },
+     {
+      "part": "handlebars",
+      "dimension": "wide",
+      "should_be": 330
+     }
+    ]
+   }
+  }
+ ]
+}

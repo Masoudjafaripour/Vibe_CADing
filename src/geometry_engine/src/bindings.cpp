@@ -10,6 +10,7 @@
 #include "vibecad/csg.hpp"
 #include "vibecad/assembly.hpp"
 #include "vibecad/families.hpp"
+#include "vibecad/plan.hpp"
 #include "vibecad/mesh_ops.hpp"
 #include "vibecad/printability.hpp"
 
@@ -242,6 +243,28 @@ PYBIND11_MODULE(vibecad_geom, m) {
         },
         "parts"_a, "mates"_a, "resolution"_a = 80, "target_triangles"_a = 20000,
         "Parts ({id: spec JSON}) + mates JSON -> placed parts, collision check, merged mesh, feedback for an LLM.");
+    // Planned assemblies (src/planner): check a plan, brief the model on one part, build and check them all.
+    m.def("check_plan", [](const std::string& p) {
+        const plan::PlanCheck r = plan::check_plan(p);
+        return py::dict("ok"_a = r.ok, "problems"_a = r.problems, "notes"_a = r.notes, "feedback"_a = r.feedback, "points"_a = r.points);
+    }, "plan"_a, "Plan JSON (parts + key points) -> problems and feedback for an LLM, normalised points.");
+    m.def("check_breakdown", &plan::check_breakdown, "plan"_a, "Contradictions in a breakdown, as text for an LLM.");
+    m.def("plan_text", &plan::plan_text, "plan"_a, "The breakdown of a plan as text for an LLM.");
+    m.def("part_brief", &plan::part_brief, "plan"_a, "specs"_a, "id"_a, "What one part of a plan must connect to, as text for an LLM.");
+    m.def("build_plan", [](const std::string& p, const std::string& s, int resolution) {
+        const plan::PlanBuild r = plan::build_plan(p, s, resolution);
+        py::list parts;
+        for (const auto& q : r.parts) {
+            if (!q.built) continue;
+            py::tuple vt = from_mesh(q.mesh);
+            FloatArray c({py::ssize_t(q.colors.size()), py::ssize_t(3)});
+            std::memcpy(c.mutable_data(), q.colors.data(), c.nbytes());
+            parts.append(py::dict("id"_a = q.id, "vertices"_a = vt[0], "triangles"_a = vt[1], "colors"_a = c, "lo"_a = q.lo, "hi"_a = q.hi));
+        }
+        return py::dict("parts"_a = parts, "problems"_a = r.problems, "notes"_a = r.notes, "facts"_a = r.facts, "joints"_a = r.joints,
+                        "open_joints"_a = r.open_joints, "collisions"_a = r.collisions, "lo"_a = r.lo, "hi"_a = r.hi, "ms"_a = r.ms);
+    }, "plan"_a, "specs"_a, "resolution"_a = 120, "Plan + part specs -> placed meshes, open joints, collisions, feedback per part.");
+
     m.def(
         "rank_families",
         [](const std::string& text) {
