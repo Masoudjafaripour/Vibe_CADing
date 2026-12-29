@@ -29,16 +29,16 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #0a0c0f;
-    --panel: #0f1318;
-    --ink: #e6eaf0;
-    --muted: #8f99a8;
-    --faint: #5f6977;
-    --line: rgba(230, 234, 240, 0.09);
-    --line-strong: rgba(230, 234, 240, 0.22);
+    --panel: #303030;
+    --ink: #ffffff;
+    --muted: #d6d6d6;
+    --faint: #b4b4b4;
+    --line: rgba(255, 255, 255, 0.2);
+    --line-strong: rgba(255, 255, 255, 0.42);
     --grid: rgba(90, 150, 255, 0.045);
     --grid-major: rgba(90, 150, 255, 0.09);
     --signal: #ff6b1f;
-    --cyan: #4cc3ff;
+    --cyan: #74b8ee;
     --ok: #3ddc84;
     --bad: #ff5252;
     --warn: #ffb020;
@@ -100,3 +100,14 @@ body {
 @keyframes blink { 50% { opacity: 0; } }
 .caret { display: inline-block; width: 0.55em; height: 1.05em; background: var(--signal); vertical-align: -0.15em; animation: blink 1.1s steps(1) infinite; }
 @media (prefers-reduced-motion: reduce) { .caret { animation: none; } html { scroll-behavior: auto; } }
+
+/* Readable boxes: larger small print, and disabled buttons that can still be read */
+.frame .text-\[10px\] { font-size: 12px; }
+.frame .text-\[11px\], .frame .label { font-size: 13px; }
+.frame .text-\[12px\], .frame .text-\[13px\] { font-size: 14px; }
+.frame button:disabled { opacity: 0.75; }
+@media (prefers-color-scheme: dark) {
+  /* solid, so the grid does not run behind the text */
+  .frame[class*="bg-panel"] { background-color: var(--panel); }
+  .frame .label { color: var(--cyan); }
+}
