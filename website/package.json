@@ -19,5 +19,9 @@
     "astro": "7.3.5",
     "tailwindcss": "4.3.3",
     "three": "0.186.1"
+  },
+  "devDependencies": {
+    "@types/three": "^0.186.0",
+    "typescript": "^7.0.2"
   }
 }

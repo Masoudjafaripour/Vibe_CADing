@@ -159,7 +159,7 @@ export async function generatePart(engine: Engine, request: string, hooks: {
 // Same prompt, schema and loop as src/live_cad/eval_assembly.py.
 export type PartSpecs = Record<string, string>;  // id -> spec JSON
 
-function assemblyUser(engine: Engine, parts: PartSpecs, instruction: string) {
+function assemblyUser(engine: Engine, parts: Partial<PartSpecs>, instruction: string) {
   return assemblyPrompt.user.replace("{{PARTS}}", engine.describeParts(JSON.stringify(parts))).replace("{{INSTRUCTION}}", instruction);
 }
 
